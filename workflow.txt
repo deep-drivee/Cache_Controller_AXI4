@@ -1,0 +1,80 @@
+Phase 1: Architecture & Specification
+Before writing any code, you need to define exactly what your cache will do and how it will interact with the system.
+
+Define Cache Parameters:
+
+Capacity: Total size of the cache (e.g., 16KB, 32KB).
+
+Block/Line Size: Number of bytes per cache line (e.g., 16 bytes, 32 bytes).
+
+Associativity: Direct-mapped, Fully Associative, or N-way Set Associative (e.g., 4-way).
+
+Define Policies:
+
+Write Policy: Write-through (updates main memory immediately) or Write-back (updates memory only when the line is evicted). Write-back is more complex but better for performance.
+
+Replacement Policy: How will you choose which cache line to evict? Common choices are LRU (Least Recently Used), FIFO, or Pseudo-Random.
+
+AXI4 Specifications:
+
+Determine the data width (e.g., 32-bit or 64-bit) and address width.
+
+Identify which AXI4 features you will support (e.g., burst transfers are critical for filling cache lines efficiently).
+
+Phase 2: Microarchitecture & Design
+Map out the hardware blocks and state machines.
+
+Module Breakdown:
+
+CPU Interface: Receives read/write requests, addresses, and data from the processor.
+
+SRAM Arrays: You will need a Data RAM (to store the actual data) and a Tag RAM (to store the tag bits, valid bits, and dirty bits).
+
+Main Control FSM (Finite State Machine): The brain of the cache. It manages Idle, Compare Tag (Hit/Miss logic), Allocate (fetch from memory), and Write-back states.
+
+AXI4 Interface Controller: Translates the cache's memory requests into valid AXI4 transactions. * Design the FSMs: Draw out the state diagrams for your Cache Controller. A write-back cache handling a read miss with a dirty line eviction is usually the most complex path to map out.
+
+Phase 3: RTL Implementation (Verilog / SystemVerilog)
+Translate your microarchitecture into hardware description language.
+
+Step 1: Memory Arrays: Code the SRAM modules for your Tag and Data memories.
+
+Step 2: CPU Interface & Hit/Miss Logic: Implement the combinatorial logic that splits the CPU address into Tag, Index, and Offset, and compares the tags.
+
+Step 3: AXI4 Master Wrapper: Implement the AXI4 protocol. You will need to manage the 5 distinct channels:
+
+Read Address (AR)
+
+Read Data (R)
+
+Write Address (AW)
+
+Write Data (W)
+
+Write Response (B)
+
+Step 4: Integration: Wire the CPU interface, memory arrays, Control FSM, and AXI4 wrapper together at the top level.
+
+Phase 4: Verification (Testbench)
+Verification is arguably the most critical part of an AXI4 project, as bus protocol violations can silently break a system.
+
+Build a Memory Model: Create an AXI4 Slave memory model (or use a Verification IP / VIP) to act as your main memory.
+
+Create a Stimulus Generator: Write a testbench that acts as a dummy CPU, generating read and write requests to specific addresses.
+
+Test Scenarios to Cover:
+
+Basic: Read Hit, Read Miss, Write Hit, Write Miss.
+
+Bursts: Ensure a single cache miss triggers a correct AXI4 burst read to fill the entire cache line.
+
+Evictions: Force the cache to fill up so you can verify that the LRU logic works and dirty lines are written back to memory via AXI4 write bursts.
+
+Corner Cases: Back-to-back reads/writes, reading immediately after writing to the same address.
+
+Phase 5: Synthesis & Timing (Optional but Recommended)
+If you want to take this to a production-ready state:
+
+Synthesize the design using tools like Xilinx Vivado, Intel Quartus, or Yosys.
+
+Check for timing violations, setup/hold issues, and analyze the critical path (which is often the Tag comparison logic).

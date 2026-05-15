@@ -1,0 +1,43 @@
+# Simulation artifacts
+sim/cache_sim.vvp
+sim/cache_waves.vcd
+sim/cache_uvm_waves.vcd
+sim/simv
+sim/simv_uvm
+sim/simv_cov
+sim/simv_sva
+sim/simv_sva_cov
+sim/simv.daidir/
+sim/simv_uvm.daidir/
+sim/simv_cov.daidir/
+sim/simv_sva.daidir/
+sim/simv_sva_cov.daidir/
+sim/csrc/
+sim/cov_report/
+sim/urgReport/
+sim/*.vdb/
+sim/*.log
+sim/compile.log
+sim/ucli.key
+sim/DVEfiles/
+sim/inter.vpd
+sim/work/
+
+# Questa
+transcript
+vsim.wlf
+
+# VCD dumps
+*.vcd
+*.vpd
+
+# VCS generated
+sim/.fsm.sch.verilog.xml
+sim/vc_hdrs.h
+
+# Archives
+*.zip
+
+# OS files
+Thumbs.db
+.DS_Store
